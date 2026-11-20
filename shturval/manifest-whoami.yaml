@@ -33,22 +33,26 @@ spec:
   selector:
     app: whoami-web
 ---
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
 metadata:
-  name: whoami-ingress
+  name: whoami-httproute
   namespace: whoami-test-ns
-  annotations:
-    kubernetes.io/ingress.class: nginx
 spec:
+  parentRefs:
+    - name: first-gateway
+      namespace: gateway-system
+      sectionName: https
+  hostnames:
+    - "whoami.shturval-client-01.fortis.lab"
   rules:
-  - host: whoami.shturval-client-01.ip-10-10-2-184.shturval.link
-    http:
-      paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: whoami-service
-            port:
-              number: 80
+    - name: apache-gatewey-rules
+      matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: whoami-service
+          port: 80
+          weight: 1
+
